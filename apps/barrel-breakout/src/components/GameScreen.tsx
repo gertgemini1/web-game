@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Game, type GameEvent, type Hud } from '../game/engine';
+import { Game, type GameEvent, type Hud, type Upgrade } from '../game/engine';
+import { DuelHud, UpgradeScreen } from './DuelHud';
 import { HudBar } from './HudBar';
 import { StartScreen, EndScreen, PauseScreen, LoadingScreen, type EndInfo } from './Overlays';
 import { OptionsMenu } from './OptionsMenu';
@@ -24,6 +25,7 @@ export function GameScreen() {
   const [options, setOptions] = useState(false);
   const [banner, setBanner] = useState<{ id: number; title: string; sub: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [upgrade, setUpgrade] = useState<{ round: number; choices: Upgrade[] } | null>(null);
 
   useEffect(() => {
     const onEvent = (e: GameEvent) => {
@@ -32,7 +34,8 @@ export function GameScreen() {
       else if (e.type === 'hud') setHud(e.hud);
       else if (e.type === 'pause') setPaused(e.paused);
       else if (e.type === 'banner') setBanner({ id: Date.now(), title: e.title, sub: e.sub });
-      else if (e.type === 'end') { setEnd(e); setPhase('ended'); }
+      else if (e.type === 'end') { setEnd(e); setUpgrade(null); setPhase('ended'); }
+      else if (e.type === 'upgrade') setUpgrade({ round: e.round, choices: e.choices });
     };
     setReady(false); setProgress(0);
     const game = new Game(canvasRef.current!, onEvent, quality);
@@ -55,14 +58,21 @@ export function GameScreen() {
 
   const play = async (fn: (g: Game) => Promise<void>) => {
     const g = gameRef.current; if (!g) return;
-    setEnd(null); setPhase('playing'); await fn(g);
+    setEnd(null); setUpgrade(null); setHud(null); setPhase('playing'); await fn(g);
   };
   const changeQuality = (q: Quality) => { localStorage.setItem('bb-quality', q); setOptions(false); setPhase('menu'); setQuality(q); };
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-background select-none" style={{ touchAction: 'none' }}>
       <canvas ref={canvasRef} className="block h-full w-full" />
-      {phase === 'playing' && hud && (
+      {phase === 'playing' && hud?.duel && (
+        <DuelHud duel={hud.duel} weapon={hud.weapon} weaponCss={hud.weaponCss} onDash={() => gameRef.current?.dash()}
+          onPause={() => gameRef.current?.setPaused(true)} onOptions={() => { gameRef.current?.setPaused(true); setOptions(true); }} />
+      )}
+      {upgrade && phase === 'playing' && (
+        <UpgradeScreen round={upgrade.round} choices={upgrade.choices} onPick={id => { gameRef.current?.applyUpgrade(id); setUpgrade(null); }} />
+      )}
+      {phase === 'playing' && hud && !hud.duel && (
         <HudBar hud={hud} onPause={() => gameRef.current?.setPaused(true)} onOptions={() => { gameRef.current?.setPaused(true); setOptions(true); }} />
       )}
       <AnimatePresence>
@@ -76,14 +86,14 @@ export function GameScreen() {
       </AnimatePresence>
       {!splash && !ready && <LoadingScreen progress={progress} error={error} />}
       {!splash && ready && phase === 'menu' && (
-        <StartScreen best={gameRef.current?.best ?? 0} onOptions={() => setOptions(true)} onPlay={() => play(g => g.start(true))} />
+        <StartScreen best={gameRef.current?.best ?? 0} onOptions={() => setOptions(true)} onPlay={() => play(g => g.start(true))} onDuel={() => play(g => g.startDuel())} />
       )}
       {paused && phase === 'playing' && !options && <PauseScreen onResume={() => gameRef.current?.setPaused(false)} onOptions={() => setOptions(true)} />}
       {phase === 'ended' && end && (
-        <EndScreen info={end} onRetry={() => play(g => g.start(true))} onNext={() => play(g => g.nextStage())} />
+        <EndScreen info={end} onRetry={() => play(g => (end.mode === 'duel' ? g.startDuel() : g.start(true)))} onMenu={() => { setEnd(null); setPhase('menu'); }} onNext={() => play(g => g.nextStage())} />
       )}
       {options && gameRef.current && (
-        <OptionsMenu audio={gameRef.current.audio} quality={quality} onQuality={changeQuality} onClose={() => setOptions(false)} />
+        <OptionsMenu game={gameRef.current} audio={gameRef.current.audio} quality={quality} onQuality={changeQuality} onClose={() => setOptions(false)} />
       )}
       <AnimatePresence>{splash && <SplashScreen key="splash" progress={progress} ready={ready} error={error} onEnter={enter} />}</AnimatePresence>
     </div>

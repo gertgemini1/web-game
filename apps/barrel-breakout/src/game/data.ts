@@ -1,90 +1,135 @@
 export type SoundStyle = 'light' | 'heavy' | 'shotgun' | 'cannon' | 'laser' | 'plasma' | 'beam';
-export type Shape = 'bullet' | 'tracer' | 'slug' | 'sabot' | 'lance' | 'mortar' | 'plasma' | 'orb';
+export type Shape = 'bullet' | 'tracer' | 'slug' | 'sabot' | 'lance' | 'mortar' | 'plasma' | 'orb' | 'grenade' | 'rocket' | 'missile';
+/** How a round travels: straight, lobbed in an arc, a high mortar lob, an accelerating rocket, a homing missile or a weaving energy wave. */
+export type Path = 'straight' | 'arc' | 'lob' | 'rocket' | 'homing' | 'wave';
 
 export interface Weapon {
-  name: string; fireRate: number; damage: number; shots: number; spread: number;
+  name: string; family: string; gen: number; fireRate: number; damage: number; shots: number; spread: number;
   color: number; css: string; speed: number; size: number; shape: Shape; sound: SoundStyle; shell: boolean;
+  path: Path; splash: number; mount: 'hand' | 'shoulder'; pierce: boolean;
 }
 
-const w = (name: string, fireRate: number, damage: number, shots: number, spread: number, css: string, speed: number, size: number, shape: Shape, sound: SoundStyle, shell: boolean): Weapon =>
-  ({ name, fireRate, damage, shots, spread, color: parseInt(css.slice(1), 16), css, speed, size, shape, sound, shell });
-
-export const WEAPONS: Weapon[] = [
-  w('Pistol Mk.I', 0.34, 1.0, 1, 0, '#fde68a', 54, 1, 'bullet', 'light', true),
-  w('Tactical SMG', 0.24, 1.1, 1, 0.05, '#fcd34d', 58, 1, 'tracer', 'light', true),
-  w('Burst Carbine', 0.22, 1.25, 1, 0.08, '#fbbf24', 60, 1, 'tracer', 'light', true),
-  w('Assault Rifle', 0.2, 1.45, 1, 0.1, '#f59e0b', 64, 1.1, 'bullet', 'light', true),
-  w('Battle Rifle', 0.21, 1.9, 1, 0.09, '#f97316', 68, 1.2, 'bullet', 'heavy', true),
-  w('Heavy LMG', 0.16, 1.7, 1, 0.14, '#ea580c', 66, 1.2, 'tracer', 'heavy', true),
-  w('Twin Uzis', 0.14, 1.35, 2, 0.2, '#fb923c', 62, 0.95, 'tracer', 'light', true),
-  w('Tactical Shotgun', 0.32, 1.85, 2, 0.28, '#fef08a', 56, 1.15, 'slug', 'shotgun', true),
-  w('Auto-Shotgun', 0.26, 1.9, 2, 0.32, '#fdba74', 58, 1.15, 'slug', 'shotgun', true),
-  w('Drum Striker', 0.22, 2.0, 2, 0.3, '#f87171', 62, 1.2, 'slug', 'shotgun', true),
-  w('Precision DMR', 0.23, 3.1, 1, 0.06, '#ffe4e6', 80, 1.35, 'sabot', 'heavy', true),
-  w('Semi-Auto Sniper', 0.28, 4.8, 1, 0.05, '#fca5a5', 86, 1.45, 'sabot', 'heavy', true),
-  w('Anti-Materiel Rifle', 0.3, 6.2, 1, 0.05, '#ef4444', 90, 1.6, 'sabot', 'cannon', true),
-  w('Railcarbine', 0.19, 3.6, 1, 0.1, '#bae6fd', 86, 1.25, 'lance', 'laser', false),
-  w('Rotary Minigun', 0.13, 2.35, 1, 0.18, '#f59e0b', 70, 1.15, 'tracer', 'heavy', true),
-  w('Dual Miniguns', 0.12, 2.55, 2, 0.24, '#ea580c', 72, 1.2, 'tracer', 'heavy', true),
-  w('Flak Cannon', 0.26, 3.8, 2, 0.26, '#f97316', 60, 1.45, 'mortar', 'cannon', true),
-  w('Grenade Launcher', 0.3, 5.5, 1, 0.2, '#84cc16', 50, 1.7, 'mortar', 'cannon', false),
-  w('Cluster Mortar', 0.28, 5.8, 2, 0.28, '#22c55e', 52, 1.7, 'mortar', 'cannon', false),
-  w('Incendiary Blaster', 0.16, 3.6, 2, 0.24, '#ff4500', 66, 1.4, 'plasma', 'cannon', false),
-  w('Cryo Cannon', 0.165, 3.9, 2, 0.22, '#67e8f9', 68, 1.4, 'plasma', 'plasma', false),
-  w('Arc Tesla Gun', 0.155, 4.1, 2, 0.24, '#93c5fd', 80, 1.3, 'lance', 'laser', false),
-  w('Pulse Rifle', 0.145, 4.3, 2, 0.18, '#38bdf8', 82, 1.3, 'lance', 'laser', false),
-  w('Plasma Repeater', 0.14, 4.6, 2, 0.2, '#0ea5e9', 78, 1.45, 'plasma', 'plasma', false),
-  w('Twin Plasma', 0.135, 4.9, 2, 0.26, '#2dd4bf', 80, 1.45, 'plasma', 'plasma', false),
-  w('Heavy Fusion Cannon', 0.175, 6.4, 2, 0.22, '#a78bfa', 76, 1.75, 'plasma', 'plasma', false),
-  w('Railgun', 0.185, 7.4, 1, 0.12, '#c084fc', 96, 1.85, 'sabot', 'beam', false),
-  w('Gauss Lance', 0.175, 7.8, 2, 0.16, '#818cf8', 98, 1.85, 'lance', 'beam', false),
-  w('Photon Beam', 0.13, 6.0, 2, 0.22, '#fef08a', 100, 1.55, 'lance', 'beam', false),
-  w('Antimatter Rifle', 0.145, 7.2, 2, 0.24, '#f472b6', 94, 1.7, 'orb', 'plasma', false),
-  w('Singularity Cannon', 0.15, 8.6, 2, 0.26, '#c026d3', 90, 1.9, 'orb', 'beam', false),
-  w('Omega Hyper-Beam', 0.12, 9.5, 2, 0.28, '#38bdf8', 104, 1.95, 'orb', 'beam', false),
+interface Family { name: string; hue: number; sat: number; fireRate: number; shots: number; spread: number; speed: number; size: number; shape: Shape; sound: SoundStyle; shell: boolean; path: Path; splash: number; mount: 'hand' | 'shoulder'; pierce?: boolean; mul: number }
+const F = (f: Family) => f;
+const FAMILIES: Family[] = [
+  F({ name: 'Sidearm', hue: 45, sat: 90, fireRate: 0.32, shots: 1, spread: 0.02, speed: 56, size: 1, shape: 'bullet', sound: 'light', shell: true, path: 'straight', splash: 0, mount: 'hand', mul: 1 }),
+  F({ name: 'SMG', hue: 40, sat: 95, fireRate: 0.12, shots: 1, spread: 0.1, speed: 60, size: 0.95, shape: 'tracer', sound: 'light', shell: true, path: 'straight', splash: 0, mount: 'hand', mul: 0.95 }),
+  F({ name: 'Assault Rifle', hue: 30, sat: 95, fireRate: 0.17, shots: 1, spread: 0.07, speed: 66, size: 1.1, shape: 'bullet', sound: 'heavy', shell: true, path: 'straight', splash: 0, mount: 'hand', mul: 1.05 }),
+  F({ name: 'Shotgun', hue: 52, sat: 95, fireRate: 0.38, shots: 3, spread: 0.32, speed: 56, size: 1.1, shape: 'slug', sound: 'shotgun', shell: true, path: 'straight', splash: 0, mount: 'hand', mul: 1.1 }),
+  F({ name: 'Marksman Rifle', hue: 0, sat: 85, fireRate: 0.42, shots: 1, spread: 0.02, speed: 92, size: 1.4, shape: 'sabot', sound: 'cannon', shell: true, path: 'straight', splash: 0, mount: 'hand', pierce: true, mul: 1.15 }),
+  F({ name: 'Minigun', hue: 22, sat: 95, fireRate: 0.08, shots: 1, spread: 0.16, speed: 70, size: 1.1, shape: 'tracer', sound: 'heavy', shell: true, path: 'straight', splash: 0, mount: 'hand', mul: 1 }),
+  F({ name: 'Grenade Launcher', hue: 90, sat: 70, fireRate: 0.55, shots: 1, spread: 0.1, speed: 26, size: 1.6, shape: 'grenade', sound: 'cannon', shell: false, path: 'arc', splash: 2.2, mount: 'hand', mul: 0.9 }),
+  F({ name: 'Shoulder Rockets', hue: 15, sat: 100, fireRate: 0.6, shots: 2, spread: 0.12, speed: 48, size: 1.5, shape: 'rocket', sound: 'cannon', shell: false, path: 'rocket', splash: 2.0, mount: 'shoulder', mul: 0.95 }),
+  F({ name: 'Seeker Pod', hue: 190, sat: 90, fireRate: 0.5, shots: 2, spread: 0.5, speed: 34, size: 1.3, shape: 'missile', sound: 'laser', shell: false, path: 'homing', splash: 1.4, mount: 'shoulder', mul: 0.9 }),
+  F({ name: 'Plasma Caster', hue: 175, sat: 85, fireRate: 0.18, shots: 1, spread: 0.08, speed: 74, size: 1.4, shape: 'plasma', sound: 'plasma', shell: false, path: 'straight', splash: 0.8, mount: 'hand', mul: 1.05 }),
+  F({ name: 'Tesla Arc', hue: 215, sat: 90, fireRate: 0.15, shots: 2, spread: 0.22, speed: 58, size: 1.3, shape: 'lance', sound: 'laser', shell: false, path: 'wave', splash: 0, mount: 'hand', mul: 1.1 }),
+  F({ name: 'Railgun', hue: 275, sat: 80, fireRate: 0.55, shots: 1, spread: 0.01, speed: 120, size: 1.8, shape: 'sabot', sound: 'beam', shell: false, path: 'straight', splash: 0, mount: 'hand', pierce: true, mul: 1.25 }),
+  F({ name: 'Siege Mortar', hue: 70, sat: 60, fireRate: 0.9, shots: 1, spread: 0.12, speed: 20, size: 1.9, shape: 'mortar', sound: 'cannon', shell: false, path: 'lob', splash: 3.2, mount: 'shoulder', mul: 0.95 }),
+  F({ name: 'Singularity Projector', hue: 310, sat: 85, fireRate: 0.4, shots: 1, spread: 0.05, speed: 30, size: 1.8, shape: 'orb', sound: 'beam', shell: false, path: 'homing', splash: 2.4, mount: 'hand', pierce: true, mul: 1 }),
 ];
+const GENS = ['Rusted', 'Field', 'Tactical', 'Veteran', 'Elite', 'Prototype', 'Masterwork', 'Mythic', 'Omega'];
+export const WEAPON_COUNT = 120;
+
+function hsl(h: number, s: number, l: number) {
+  s /= 100; l /= 100; const k = (n: number) => (n + h / 30) % 12; const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))).toString(16).padStart(2, '0');
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+/** 120 weapons: 14 families × 9 generations, each step up worth about 3% more firepower. */
+export const WEAPONS: Weapon[] = Array.from({ length: WEAPON_COUNT }, (_, i) => {
+  const fam = FAMILIES[i % FAMILIES.length]; const gen = Math.floor(i / FAMILIES.length);
+  const dps = 3.2 * Math.pow(1.03, i);
+  const shots = fam.shots + (gen >= 5 && fam.shots > 1 ? 1 : 0);
+  const damage = (dps * fam.fireRate * fam.mul) / shots / (fam.splash > 0 ? 1.4 : 1);
+  const css = hsl((fam.hue + gen * 9) % 360, fam.sat, 58 + gen * 2);
+  return {
+    name: `${GENS[gen]} ${fam.name}`, family: fam.name, gen, fireRate: fam.fireRate * (1 - gen * 0.025), damage, shots, spread: fam.spread,
+    color: parseInt(css.slice(1), 16), css, speed: fam.speed * (1 + gen * 0.03), size: fam.size * (1 + gen * 0.05),
+    shape: fam.shape, sound: fam.sound, shell: fam.shell, path: fam.path, splash: fam.splash * (1 + gen * 0.06), mount: fam.mount, pierce: !!fam.pierce,
+  };
+});
 
 /** human = rigged soldier model, monster = grey-skinned beast, demon = horned, glowing infernal. */
 export type EnemyKind = 'human' | 'monster' | 'demon';
+/** Gear bolted onto the rig so each enemy has its own silhouette. */
+export type Gear = 'spikes' | 'crystals' | 'plates' | 'crest' | 'halo' | 'crown' | 'tusks' | 'hood' | 'antlers' | 'flames';
 export interface Archetype {
-  name: string; scale: number; hp: number; speed: number; kind: EnemyKind; skin: string; glow: string; horns: boolean; elite: boolean;
+  name: string; scale: number; hp: number; speed: number; kind: EnemyKind; skin: string; glow: string; horns: number; elite: boolean;
+  /** 0–1: how readily it sidesteps incoming fire */ agility: number; ranged: boolean; gear: Gear[]; bulk: [number, number, number];
 }
-const a = (name: string, scale: number, hp: number, speed: number, kind: EnemyKind, skin: string, glow: string, horns = false, elite = false): Archetype =>
-  ({ name, scale, hp, speed, kind, skin, glow, horns, elite });
+interface Base { name: string; kind: EnemyKind; scale: number; hp: number; speed: number; horns: number; agility: number; ranged: boolean; bulk: [number, number, number]; gear: Gear[] }
+const BASES: Base[] = [
+  { name: 'Ghoul', kind: 'monster', scale: 0.85, hp: 1, speed: 3.5, horns: 0, agility: 0.35, ranged: false, bulk: [0.9, 1.05, 0.9], gear: [] },
+  { name: 'Raider', kind: 'human', scale: 0.95, hp: 1.4, speed: 2.9, horns: 0, agility: 0.3, ranged: false, bulk: [1, 1, 1], gear: ['hood'] },
+  { name: 'Imp', kind: 'demon', scale: 0.78, hp: 2, speed: 3.8, horns: 1, agility: 0.6, ranged: true, bulk: [0.95, 0.9, 0.95], gear: [] },
+  { name: 'Marksman', kind: 'human', scale: 1, hp: 2.2, speed: 2.5, horns: 0, agility: 0.4, ranged: true, bulk: [0.95, 1.05, 0.95], gear: [] },
+  { name: 'Spitter', kind: 'monster', scale: 1, hp: 3, speed: 2.6, horns: 0, agility: 0.3, ranged: true, bulk: [1.15, 0.95, 1.15], gear: ['spikes'] },
+  { name: 'Stalker', kind: 'monster', scale: 1.05, hp: 3.8, speed: 3.4, horns: 2, agility: 0.75, ranged: false, bulk: [0.85, 1.1, 0.85], gear: [] },
+  { name: 'Assassin', kind: 'human', scale: 1.05, hp: 4, speed: 3.7, horns: 0, agility: 0.85, ranged: false, bulk: [0.9, 1.05, 0.9], gear: ['hood'] },
+  { name: 'Trooper', kind: 'human', scale: 1.15, hp: 4.6, speed: 2.2, horns: 0, agility: 0.25, ranged: true, bulk: [1.15, 1, 1.15], gear: ['plates'] },
+  { name: 'Brute', kind: 'monster', scale: 1.35, hp: 7, speed: 2.1, horns: 1, agility: 0.15, ranged: false, bulk: [1.3, 0.95, 1.25], gear: ['tusks'] },
+  { name: 'Knight', kind: 'human', scale: 1.25, hp: 8, speed: 2.2, horns: 0, agility: 0.2, ranged: false, bulk: [1.15, 1.05, 1.1], gear: ['plates', 'crest'] },
+  { name: 'Hellknight', kind: 'demon', scale: 1.4, hp: 10, speed: 2.3, horns: 3, agility: 0.35, ranged: true, bulk: [1.15, 1.05, 1.1], gear: ['plates'] },
+  { name: 'Golem', kind: 'monster', scale: 1.55, hp: 14, speed: 1.6, horns: 0, agility: 0.05, ranged: false, bulk: [1.4, 0.95, 1.35], gear: ['crystals'] },
+  { name: 'Reaver', kind: 'demon', scale: 1.6, hp: 19, speed: 2.4, horns: 2, agility: 0.55, ranged: false, bulk: [1.05, 1.1, 1.05], gear: ['spikes'] },
+  { name: 'Colossus', kind: 'monster', scale: 2.0, hp: 30, speed: 1.4, horns: 1, agility: 0.05, ranged: true, bulk: [1.35, 1, 1.3], gear: ['plates', 'spikes'] },
+  { name: 'Titan', kind: 'demon', scale: 2.3, hp: 44, speed: 1.35, horns: 3, agility: 0.2, ranged: true, bulk: [1.25, 1.05, 1.2], gear: ['flames'] },
+];
+const VARIANTS: { prefix: string; skin: string; glow: string; hp: number; speed: number; gear: Gear[]; horns?: number }[] = [
+  { prefix: 'Ashen', skin: '#5b5550', glow: '#fdba74', hp: 1, speed: 1, gear: ['hood'] },
+  { prefix: 'Bog', skin: '#4d5d2a', glow: '#bef264', hp: 1.05, speed: 0.95, gear: ['antlers'] },
+  { prefix: 'Bone', skin: '#d6d3c4', glow: '#ef4444', hp: 1.1, speed: 1.05, gear: ['spikes'], horns: 2 },
+  { prefix: 'Frost', skin: '#9cc6dd', glow: '#38bdf8', hp: 1.15, speed: 1, gear: ['crystals'] },
+  { prefix: 'Venom', skin: '#3f5f1a', glow: '#a3e635', hp: 1.2, speed: 1.1, gear: ['spikes', 'tusks'] },
+  { prefix: 'Iron', skin: '#2b3440', glow: '#f97316', hp: 1.35, speed: 0.9, gear: ['plates', 'crest'] },
+  { prefix: 'Storm', skin: '#0f1b2e', glow: '#22d3ee', hp: 1.4, speed: 1.15, gear: ['crest', 'halo'] },
+  { prefix: 'Blood', skin: '#7f1d1d', glow: '#f43f5e', hp: 1.5, speed: 1.15, gear: ['tusks', 'flames'], horns: 1 },
+  { prefix: 'Gilded', skin: '#8a6d12', glow: '#fde047', hp: 1.65, speed: 1, gear: ['crown', 'plates'] },
+  { prefix: 'Void', skin: '#1a0b2e', glow: '#c084fc', hp: 1.85, speed: 1.1, gear: ['halo', 'flames'], horns: 3 },
+];
+/** 150 foes (15 bodies × 10 bloodlines), weakest first. */
+export const ENEMIES: Archetype[] = BASES.flatMap(b => VARIANTS.map(v => ({
+  name: `${v.prefix} ${b.name}`, kind: b.kind, scale: b.scale * (0.96 + v.hp * 0.04), hp: b.hp * v.hp, speed: b.speed * v.speed,
+  skin: v.skin, glow: v.glow, horns: Math.max(b.horns, v.horns ?? 0), elite: b.hp * v.hp >= 6, agility: Math.min(0.95, b.agility * (0.9 + v.speed * 0.15)),
+  ranged: b.ranged, gear: [...new Set([...b.gear, ...v.gear])], bulk: b.bulk,
+}))).sort((x, y) => x.hp - y.hp);
+export const BOSS: Archetype = { name: 'Archdemon Malgoroth', scale: 3.4, hp: 85, speed: 1, kind: 'demon', skin: '#2a0503', glow: '#ff3b0a', horns: 3, elite: true, agility: 0.3, ranged: true, gear: ['crown', 'flames', 'spikes'], bulk: [1.2, 1, 1.15] };
 
-export const ENEMIES: Archetype[] = [
-  a('Ghoul Scout', 0.82, 1.0, 3.4, 'monster', '#6b7a5a', '#d9f99d'),
-  a('Bandit Raider', 0.92, 1.3, 2.7, 'human', '#7c4a2a', '#fbbf24'),
-  a('Forest Brigand', 0.95, 1.6, 3.0, 'human', '#3f5a2b', '#fde047'),
-  a('Bone Skirmisher', 0.95, 1.8, 2.9, 'monster', '#d6d3c4', '#ef4444'),
-  a('Rust Cultist', 0.98, 2.2, 2.4, 'human', '#7c2d12', '#fb923c'),
-  a('Bog Ghoul', 0.85, 2.0, 3.2, 'monster', '#4d5d2a', '#bef264'),
-  a('Spear Militia', 1.0, 2.6, 2.5, 'human', '#334155', '#e2e8f0'),
-  a('Ember Imp', 0.8, 2.4, 3.6, 'demon', '#7a1d0a', '#ff7a1a', true),
-  a('Ash Wraith', 1.0, 2.7, 2.8, 'monster', '#57534e', '#fdba74'),
-  a('Shield Marauder', 1.12, 4.5, 2.0, 'human', '#475569', '#f59e0b', false, true),
-  a('Iron Footman', 1.08, 4.2, 2.2, 'human', '#1e3a8a', '#93c5fd'),
-  a('Plague Acolyte', 1.04, 3.6, 2.6, 'monster', '#556b2f', '#d9f99d'),
-  a('Frost Stalker', 1.08, 4.4, 2.7, 'monster', '#9cc6dd', '#38bdf8'),
-  a('Dune Revenant', 1.02, 3.9, 2.9, 'monster', '#a07848', '#fef08a'),
-  a('Dire Brute', 1.3, 6.8, 1.9, 'monster', '#5c4033', '#f87171', false, true),
-  a('War Orc', 1.3, 7.4, 2.0, 'monster', '#3f5f1a', '#fde047', true, true),
-  a('Cursed Knight', 1.24, 8.2, 2.1, 'human', '#1e1b4b', '#f43f5e', false, true),
-  a('Blood Berserker', 1.28, 8.8, 2.4, 'demon', '#7f1d1d', '#f97316', true, true),
-  a('Stone Golem', 1.5, 13, 1.5, 'monster', '#5f5a55', '#38bdf8', false, true),
-  a('Bronze Automaton', 1.44, 12.2, 1.7, 'monster', '#8a5a22', '#22d3ee', false, true),
-  a('Shadow Assassin', 1.08, 7.6, 3.4, 'demon', '#2a1240', '#e879f9', true, true),
-  a('Magma Hulk', 1.58, 15.5, 1.6, 'demon', '#3a0d02', '#ff4500', true, true),
-  a('Frost Giant', 1.72, 18, 1.5, 'monster', '#b9d7ea', '#e0f2fe', false, true),
-  a('Siege Ogre', 1.78, 21, 1.45, 'monster', '#4b5d22', '#ef4444', true, true),
-  a('Fallen Templar', 1.52, 19.5, 1.9, 'human', '#8a6d12', '#38bdf8', false, true),
-  a('Void Reaver', 1.62, 22, 2.2, 'demon', '#1a0b2e', '#a855f7', true, true),
-  a('Iron Juggernaut', 1.92, 29, 1.35, 'monster', '#2b3440', '#f97316', false, true),
-  a('Bone Colossus', 2.02, 33, 1.35, 'monster', '#cfccc0', '#fde047', true, true),
-  a('Thunder Warden', 1.88, 31, 1.65, 'demon', '#0f1b2e', '#22d3ee', true, true),
-  a('Abyssal Warlord', 2.15, 42, 1.4, 'demon', '#2a0636', '#e11d48', true, true),
-  a('Obsidian Titan', 2.35, 52, 1.25, 'demon', '#0b0b10', '#c084fc', true, true),
-  a('Archdemon Malgoroth', 3.4, 85, 1.0, 'demon', '#2a0503', '#ff3b0a', true, true),
+/** 20 playable characters, worn by your squad's riflemen and by you in the duel arena. */
+export type Headgear = 'none' | 'helmet' | 'beret' | 'hood' | 'visor' | 'mohawk';
+export interface Hero { name: string; title: string; tint: string; accent: string; head: Headgear; pack: boolean; pads: boolean; model: 'soldier' | 'xbot' }
+const h = (name: string, title: string, tint: string, accent: string, head: Headgear, pack: boolean, pads: boolean, model: 'soldier' | 'xbot' = 'soldier'): Hero => ({ name, title, tint, accent, head, pack, pads, model });
+export const HEROES: Hero[] = [
+  h('Kade', 'Rifleman', '#ffffff', '#fbbf24', 'none', false, false),
+  h('Mara', 'Ranger', '#6b8a3a', '#a3e635', 'beret', true, false),
+  h('Brock', 'Breacher', '#475569', '#f97316', 'helmet', true, true),
+  h('Ines', 'Scout', '#a07848', '#fde68a', 'hood', false, false),
+  h('Dax', 'Grenadier', '#4b5320', '#84cc16', 'helmet', true, false),
+  h('Sable', 'Night Ops', '#1f2430', '#22d3ee', 'visor', false, true),
+  h('Rook', 'Sapper', '#7c4a2a', '#fb923c', 'helmet', true, true),
+  h('Vega', 'Pilot', '#1e3a8a', '#38bdf8', 'visor', false, false),
+  h('Juno', 'Medic', '#e5e7eb', '#f43f5e', 'beret', true, false),
+  h('Talon', 'Sniper', '#3f5a2b', '#fde047', 'hood', false, false),
+  h('Ash', 'Survivor', '#57534e', '#fdba74', 'mohawk', true, false),
+  h('Nova', 'Vanguard', '#8a6d12', '#fef08a', 'helmet', false, true),
+  h('Grim', 'Reaper', '#111114', '#ef4444', 'hood', false, true),
+  h('Frost', 'Arctic Ops', '#cfe3f0', '#7dd3fc', 'helmet', true, false),
+  h('Ember', 'Pyro', '#7c2d12', '#ff7a1a', 'visor', true, true),
+  h('Echo', 'Recon', '#334155', '#c084fc', 'beret', false, false),
+  h('Titan-7', 'Exo Trooper', '#2b2e33', '#f97316', 'none', false, true, 'xbot'),
+  h('Unit-K', 'Combat Android', '#9ca3af', '#22d3ee', 'none', false, false, 'xbot'),
+  h('Wraith', 'Spectre', '#1a0b2e', '#e879f9', 'none', true, false, 'xbot'),
+  h('Aurum', 'Golden Guard', '#b8860b', '#fde047', 'none', false, true, 'xbot'),
+];
+
+export type Difficulty = 'recruit' | 'soldier' | 'veteran' | 'nightmare';
+export interface DifficultyDef { id: Difficulty; label: string; hint: string; hp: number; count: number; speed: number; fire: number; dodge: number; track: number; skill: number }
+export const DIFFICULTIES: DifficultyDef[] = [
+  { id: 'recruit', label: 'Recruit', hint: 'Learning the ropes', hp: 0.85, count: 0.9, speed: 0.9, fire: 0.6, dodge: 0.4, track: 0.8, skill: 0.85 },
+  { id: 'soldier', label: 'Soldier', hint: 'A real fight', hp: 1.25, count: 1.1, speed: 1.05, fire: 1, dodge: 0.75, track: 1.05, skill: 1 },
+  { id: 'veteran', label: 'Veteran', hint: 'Enemies dodge, flank and return fire', hp: 1.6, count: 1.3, speed: 1.15, fire: 1.4, dodge: 1, track: 1.25, skill: 1.25 },
+  { id: 'nightmare', label: 'Nightmare', hint: 'Relentless, smart and numerous', hp: 2.2, count: 1.55, speed: 1.25, fire: 2, dodge: 1.35, track: 1.5, skill: 1.6 },
 ];
 
 export interface Biome {
@@ -127,8 +172,8 @@ export function rankBreakdown(count: number) {
   return out;
 }
 
-/** Weapon tiers reachable in a stage, spread over 5 stages so progression lasts. */
+/** Weapon tiers reachable in a stage: about two dozen per stage, so the full 120 take five stages. */
 export const tierRange = (stage: number) => {
-  const lo = Math.min(31, (stage - 1) * 5);
-  return { lo, hi: Math.min(31, lo + 7) };
+  const lo = Math.min(WEAPON_COUNT - 1, (stage - 1) * 22);
+  return { lo, hi: Math.min(WEAPON_COUNT - 1, lo + 26) };
 };

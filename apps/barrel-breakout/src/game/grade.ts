@@ -6,7 +6,7 @@ export const GradeShader = {
   uniforms: {
     tDiffuse: { value: null }, uTime: { value: 0 },
     uContrast: { value: 1.06 }, uSaturation: { value: 1.08 }, uTint: { value: new THREE.Vector3(1, 1, 1) },
-    uVignette: { value: 0.32 }, uFringe: { value: 0.0016 }, uGrain: { value: 0.035 }, uFlash: { value: 0 },
+    uVignette: { value: 0.32 }, uFringe: { value: 0.0016 }, uGrain: { value: 0.012 }, uFlash: { value: 0 },
   },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `

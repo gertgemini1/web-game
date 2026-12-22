@@ -36,7 +36,7 @@ export function HudBar({ hud, onPause, onOptions }: { hud: Hud; onPause: () => v
           <div className="hud-panel flex min-w-0 items-center gap-2 px-3 py-2">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: hud.weaponCss, boxShadow: `0 0 10px ${hud.weaponCss}` }} />
             <div className="min-w-0 leading-tight">
-              <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Tier {hud.tier}/32</div>
+              <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Weapon {hud.tier}/120</div>
               <div className="font-display max-w-[9rem] truncate text-sm uppercase tracking-wide">{hud.weapon}</div>
             </div>
           </div>
