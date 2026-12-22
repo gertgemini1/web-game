@@ -13,6 +13,7 @@ let installed = false;
 export function installBend() {
   if (installed) return; installed = true;
   const fn = `
+#define BEND_WORLD 1
 uniform highp vec3 uBend;
 vec3 bendWorld( vec3 p ) { float d = max( 0.0, -p.z - 3.0 ); p.x += uBend.x * d * d; p.y -= uBend.y * d * d; return p; }
 `;
@@ -26,13 +27,15 @@ vec4 mvPosition = vec4( transformed, 1.0 );
   mvPosition = instanceMatrix * mvPosition;
 #endif
 vec4 bentWorld = modelMatrix * mvPosition;
+#ifdef BEND_WORLD
 bentWorld.xyz = bendWorld( bentWorld.xyz );
+#endif
 mvPosition = viewMatrix * bentWorld;
 gl_Position = projectionMatrix * mvPosition;
 `;
   THREE.ShaderChunk.worldpos_vertex = THREE.ShaderChunk.worldpos_vertex.replace(
     'worldPosition = modelMatrix * worldPosition;',
-    'worldPosition = modelMatrix * worldPosition;\n\tworldPosition.xyz = bendWorld( worldPosition.xyz );',
+    'worldPosition = modelMatrix * worldPosition;\n#ifdef BEND_WORLD\n\tworldPosition.xyz = bendWorld( worldPosition.xyz );\n#endif',
   );
   THREE.ShaderLib.sprite.vertexShader = THREE.ShaderLib.sprite.vertexShader.replace(
     'vec4 mvPosition = modelViewMatrix[ 3 ];',
