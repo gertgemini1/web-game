@@ -45,9 +45,9 @@ export function StartScreen({ best, onPlay, onDuel, onOptions }: { best: number;
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button type="button" onClick={onPlay} className="btn-forge flex items-center gap-3"><Play className="h-5 w-5 fill-current" /> Deploy</button>
-          <button type="button" onClick={onDuel} className="flex items-center gap-3 rounded-xl border border-accent/50 bg-black/50 px-6 py-4 font-display text-xl font-bold uppercase tracking-widest text-accent backdrop-blur transition hover:bg-accent/15"><Swords className="h-5 w-5" /> 1v1 Duel</button>
+          <button type="button" onClick={onDuel} className="flex items-center gap-3 rounded-xl border border-accent/50 bg-black/50 px-6 py-4 font-display text-xl font-bold uppercase tracking-widest text-accent backdrop-blur transition hover:bg-accent/15"><Swords className="h-5 w-5" /> 1v1 Deathmatch</button>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground drop-shadow">Duel: <Kbd>WASD</Kbd> move · <Kbd>Space</Kbd> dash · auto-fire</p>
+        <p className="mt-3 text-xs text-muted-foreground drop-shadow">Deathmatch: <Kbd>WASD</Kbd> move · <Kbd>Mouse</Kbd> aim · <Kbd>LMB</Kbd> fire · <Kbd>RMB</Kbd> jump · <Kbd>Space</Kbd> dash</p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
           {best > 0 && <span className="flex items-center gap-1.5 text-accent"><Trophy className="h-4 w-4" /> Best {best.toLocaleString()}</span>}
           <button type="button" onClick={onOptions} className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/40 px-3 py-1.5 hover:bg-white/10"><Settings className="h-4 w-4" /> Options</button>

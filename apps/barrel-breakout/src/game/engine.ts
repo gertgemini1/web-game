@@ -457,6 +457,10 @@ export class Game {
   }
   nextStage() { this.stage++; return this.start(false); }
 
+  /** Stop rendering while the deathmatch arena has the screen. */
+  suspend() { cancelAnimationFrame(this.raf); this.raf = 0; this.suspended = true; }
+  resume() { if (!this.suspended) return; this.suspended = false; this.timer.update(); this.loop(); }
+  suspended = false;
   setPaused(p: boolean) {
     if (p && this.mode === 'playing') this.mode = 'paused';
     else if (!p && this.mode === 'paused') { this.mode = 'playing'; this.timer.update(); }

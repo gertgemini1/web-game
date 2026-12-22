@@ -6,6 +6,9 @@ import { HudBar } from './HudBar';
 import { StartScreen, EndScreen, PauseScreen, LoadingScreen, type EndInfo } from './Overlays';
 import { OptionsMenu } from './OptionsMenu';
 import { SplashScreen } from './SplashScreen';
+import { ArenaLobby } from './ArenaLobby';
+import { ArenaScreen } from './ArenaScreen';
+import { loadProfile } from '../game/profile';
 
 type Quality = 'high' | 'low';
 const defaultQuality = (): Quality =>
@@ -18,7 +21,9 @@ export function GameScreen() {
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
   const [splash, setSplash] = useState(true);
-  const [phase, setPhase] = useState<'menu' | 'playing' | 'ended'>('menu');
+  const [phase, setPhase] = useState<'menu' | 'playing' | 'ended' | 'lobby' | 'arena'>('menu');
+  const [arenaMap, setArenaMap] = useState('quarry');
+  const [profile, setProfile] = useState(loadProfile);
   const [hud, setHud] = useState<Hud | null>(null);
   const [end, setEnd] = useState<EndInfo | null>(null);
   const [paused, setPaused] = useState(false);
@@ -86,11 +91,19 @@ export function GameScreen() {
       </AnimatePresence>
       {!splash && !ready && <LoadingScreen progress={progress} error={error} />}
       {!splash && ready && phase === 'menu' && (
-        <StartScreen best={gameRef.current?.best ?? 0} onOptions={() => setOptions(true)} onPlay={() => play(g => g.start(true))} onDuel={() => play(g => g.startDuel())} />
+        <StartScreen best={gameRef.current?.best ?? 0} onOptions={() => setOptions(true)} onPlay={() => play(g => g.start(true))} onDuel={() => setPhase('lobby')} />
       )}
       {paused && phase === 'playing' && !options && <PauseScreen onResume={() => gameRef.current?.setPaused(false)} onOptions={() => setOptions(true)} />}
       {phase === 'ended' && end && (
         <EndScreen info={end} onRetry={() => play(g => (end.mode === 'duel' ? g.startDuel() : g.start(true)))} onMenu={() => { setEnd(null); setPhase('menu'); }} onNext={() => play(g => g.nextStage())} />
+      )}
+      {phase === 'lobby' && (
+        <ArenaLobby profile={profile} setProfile={setProfile} onBack={() => setPhase('menu')}
+          onStart={id => { gameRef.current?.suspend(); setArenaMap(id); setPhase('arena'); }} />
+      )}
+      {phase === 'arena' && gameRef.current && (
+        <ArenaScreen game={gameRef.current} mapId={arenaMap}
+          onExit={() => { setProfile(loadProfile()); const g = gameRef.current; g?.resume(); g?.audio.suspend(false); g?.audio.setMusic('menu'); setPhase('lobby'); }} />
       )}
       {options && gameRef.current && (
         <OptionsMenu game={gameRef.current} audio={gameRef.current.audio} quality={quality} onQuality={changeQuality} onClose={() => setOptions(false)} />
