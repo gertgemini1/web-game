@@ -1,13 +1,32 @@
-import { Pause, Star, Users, Volume2, VolumeX, Skull } from 'lucide-react';
+import { Pause, Settings, Star, Skull, Route as RouteIcon } from 'lucide-react';
 import type { Hud } from '../game/engine';
+import { RANKS } from '../game/data';
 
-export function HudBar({ hud, muted, onMute, onPause }: { hud: Hud; muted: boolean; onMute: () => void; onPause: () => void }) {
+const RANK_STYLE = ['text-foreground', 'text-accent', 'text-chart-4', 'text-primary'];
+
+export function HudBar({ hud, onPause, onOptions }: { hud: Hud; onPause: () => void; onOptions: () => void }) {
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 p-3 sm:p-5">
       <div className="mx-auto flex w-full max-w-5xl flex-wrap items-start justify-between gap-2">
-        <div className="flex gap-2">
-          <Stat icon={<Star className="h-4 w-4 text-accent" />} label="Score" value={hud.score.toLocaleString()} />
-          <Stat icon={<Users className="h-4 w-4 text-chart-3" />} label="Squad" value={String(hud.squad)} sub={hud.fusion !== 'Standard' ? hud.fusion : undefined} />
+        <div className="flex flex-wrap gap-2">
+          <div className="hud-panel flex items-center gap-2 px-3 py-2">
+            <Star className="h-4 w-4 text-accent" />
+            <div className="leading-tight">
+              <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Score</div>
+              <div className="font-display text-lg tabular-nums">{hud.score.toLocaleString()}</div>
+            </div>
+          </div>
+          <div className="hud-panel px-3 py-2">
+            <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Squad · {hud.squad}</div>
+            <div className="mt-0.5 flex gap-2.5">
+              {RANKS.map((r, i) => (hud.ranks[i] > 0 || i === 0) && (
+                <div key={r.name} className="leading-none" title={`${r.name}: worth ${r.value}`}>
+                  <span className={`font-display text-lg tabular-nums ${RANK_STYLE[i]}`}>{hud.ranks[i]}</span>
+                  <span className="ml-1 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">{r.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
         <div className="flex gap-2">
           <div className="hud-panel hidden px-3 py-2 md:block">
@@ -18,42 +37,32 @@ export function HudBar({ hud, muted, onMute, onPause }: { hud: Hud; muted: boole
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: hud.weaponCss, boxShadow: `0 0 10px ${hud.weaponCss}` }} />
             <div className="min-w-0 leading-tight">
               <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Tier {hud.tier}/32</div>
-              <div className="font-display truncate text-sm uppercase tracking-wide">{hud.weapon}</div>
+              <div className="font-display max-w-[9rem] truncate text-sm uppercase tracking-wide">{hud.weapon}</div>
             </div>
           </div>
-          <IconBtn label={muted ? 'Unmute' : 'Mute'} onClick={onMute}>{muted ? <VolumeX className="h-5 w-5 text-destructive" /> : <Volume2 className="h-5 w-5" />}</IconBtn>
+          <IconBtn label="Options" onClick={onOptions}><Settings className="h-5 w-5" /></IconBtn>
           <IconBtn label="Pause" onClick={onPause}><Pause className="h-5 w-5" /></IconBtn>
         </div>
       </div>
       <div className="mx-auto w-full max-w-md px-2">
         {hud.bossHp !== null ? (
           <>
-            <div className="mb-1 flex items-center justify-center gap-2 font-display text-xs uppercase tracking-[0.25em] text-destructive drop-shadow">
-              <Skull className="h-4 w-4" /> Archdemon Malgoroth
-            </div>
+            <div className="mb-1 flex items-center justify-center gap-2 font-display text-xs uppercase tracking-[0.25em] text-destructive drop-shadow"><Skull className="h-4 w-4" /> Archdemon Malgoroth</div>
             <Bar value={hud.bossHp} className="from-destructive to-primary" />
           </>
         ) : (
           <>
             <Bar value={hud.progress} className="from-accent to-primary" />
-            <div className="mt-1 text-center text-[11px] font-semibold uppercase tracking-widest text-foreground drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+            <div className="mt-1 flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-foreground drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
               {Math.floor(hud.progress * 100)}% to the Archdemon
+              {hud.route !== 'normal' && (
+                <span className={`flex items-center gap-1 ${hud.route === 'gauntlet' ? 'text-destructive' : 'text-chart-3'}`}>
+                  <RouteIcon className="h-3 w-3" /> {hud.route === 'gauntlet' ? 'Gauntlet' : 'Supply Road'}
+                </span>
+              )}
             </div>
           </>
         )}
-      </div>
-    </div>
-  );
-}
-
-function Stat({ icon, label, value, sub }: { icon: React.ReactNode; label: string; value: string; sub?: string }) {
-  return (
-    <div className="hud-panel flex items-center gap-2 px-3 py-2">
-      {icon}
-      <div className="leading-tight">
-        <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{label}</div>
-        <div className="font-display text-lg tabular-nums">{value}</div>
-        {sub && <div className="text-[9px] font-bold uppercase tracking-wider text-chart-4">{sub}</div>}
       </div>
     </div>
   );

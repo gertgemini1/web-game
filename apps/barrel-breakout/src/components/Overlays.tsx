@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Play, RotateCcw, ChevronRight, Trophy } from 'lucide-react';
+import { Play, RotateCcw, ChevronRight, Trophy, Settings } from 'lucide-react';
 
 export interface EndInfo { victory: boolean; score: number; squad: number; weapon: string; best: number; stage: number }
 
@@ -28,7 +28,7 @@ export function LoadingScreen({ progress, error }: { progress: number; error: st
   );
 }
 
-export function StartScreen({ best, quality, onPlay, onQuality }: { best: number; quality: 'high' | 'low'; onPlay: () => void; onQuality: (q: 'high' | 'low') => void }) {
+export function StartScreen({ best, onPlay, onOptions }: { best: number; onPlay: () => void; onOptions: () => void }) {
   return (
     <Shell dim={false}>
       <div className="flex max-w-xl flex-col items-center">
@@ -41,19 +41,12 @@ export function StartScreen({ best, quality, onPlay, onQuality }: { best: number
           Barrel<br /><span className="bg-gradient-to-b from-accent to-primary bg-clip-text text-transparent">Breakout</span>
         </motion.h1>
         <p className="mt-5 max-w-md text-sm font-medium text-foreground/90 drop-shadow sm:text-base">
-          Drag, or use <Kbd>A</Kbd>/<Kbd>D</Kbd> or <Kbd>◀</Kbd>/<Kbd>▶</Kbd> to steer. Break barrels for weapons and recruits, choose your gates wisely, and slay the Archdemon. <Kbd>Esc</Kbd> pauses.
+          Drag, or use <Kbd>A</Kbd>/<Kbd>D</Kbd> or <Kbd>◀</Kbd>/<Kbd>▶</Kbd> to steer. Every 8 soldiers forge a stronger rank. Pick your route at each fork, and slay the Archdemon. <Kbd>Esc</Kbd> pauses.
         </p>
         <button type="button" onClick={onPlay} className="btn-forge mt-8 flex items-center gap-3"><Play className="h-5 w-5 fill-current" /> Deploy</button>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
           {best > 0 && <span className="flex items-center gap-1.5 text-accent"><Trophy className="h-4 w-4" /> Best {best.toLocaleString()}</span>}
-          <div className="flex overflow-hidden rounded-lg border border-white/15 bg-black/40">
-            {(['high', 'low'] as const).map(q => (
-              <button key={q} type="button" onClick={() => q !== quality && onQuality(q)}
-                className={`px-3 py-1.5 ${q === quality ? 'bg-primary text-primary-foreground' : 'hover:bg-white/10'}`}>
-                {q === 'high' ? 'Ultra' : 'Performance'}
-              </button>
-            ))}
-          </div>
+          <button type="button" onClick={onOptions} className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/40 px-3 py-1.5 hover:bg-white/10"><Settings className="h-4 w-4" /> Options</button>
         </div>
       </div>
     </Shell>
@@ -62,12 +55,13 @@ export function StartScreen({ best, quality, onPlay, onQuality }: { best: number
 
 const Kbd = ({ children }: { children: React.ReactNode }) => <span className="rounded bg-white/20 px-1.5 py-0.5 font-bold">{children}</span>;
 
-export function PauseScreen({ onResume }: { onResume: () => void }) {
+export function PauseScreen({ onResume, onOptions }: { onResume: () => void; onOptions: () => void }) {
   return (
     <Shell>
       <div>
         <div className="font-display text-5xl font-bold uppercase tracking-widest">Paused</div>
         <button type="button" onClick={onResume} className="btn-forge mt-8 flex items-center gap-3"><Play className="h-5 w-5 fill-current" /> Resume</button>
+        <button type="button" onClick={onOptions} className="mx-auto mt-4 flex items-center gap-1.5 rounded-lg border border-white/15 px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-white/10"><Settings className="h-4 w-4" /> Options</button>
       </div>
     </Shell>
   );

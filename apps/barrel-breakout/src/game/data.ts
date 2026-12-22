@@ -88,19 +88,47 @@ export const ENEMIES: Archetype[] = [
 ];
 
 export interface Biome {
-  name: string; hdr: string; fog: number; fogDensity: number; sun: number; sunIntensity: number; exposure: number;
-  groundTint: number; roadTint: number; foliage: number; lamp: number; envIntensity: number; embers: boolean; snow: boolean;
+  name: string; tagline: string; hdr: string; road: string; side: string;
+  fog: number; fogDensity: number; sun: number; sunIntensity: number; sunDir: [number, number, number]; exposure: number;
+  groundTint: number; roadTint: number; foliage: number; lamp: number; envIntensity: number;
+  weather: 'none' | 'embers' | 'snow' | 'fireflies' | 'ash' | 'rain';
+  clouds: { color: number; cover: number; speed: number; opacity: number };
+  /** grass blade colour, or null for no grass (snow, lava) */
+  grass: number | null; grade: { contrast: number; saturation: number; tint: [number, number, number] };
 }
+const B = (b: Biome) => b;
 export const BIOMES: Biome[] = [
-  { name: 'Golden Valley', hdr: 'kloofendal_48d_partly_cloudy_puresky', fog: 0xcfd8dc, fogDensity: 0.011, sun: 0xfff1d6, sunIntensity: 3.2, exposure: 0.9, groundTint: 0xb8c49a, roadTint: 0xffffff, foliage: 0x2f4a24, lamp: 0xffb347, envIntensity: 1, embers: false, snow: false },
-  { name: 'Crimson Canyon', hdr: 'red_hill_curve', fog: 0xc98a6a, fogDensity: 0.013, sun: 0xffb27a, sunIntensity: 3.4, exposure: 0.85, groundTint: 0xc47a52, roadTint: 0xd9a07a, foliage: 0x5a2c16, lamp: 0xff7a1a, envIntensity: 1, embers: true, snow: false },
-  { name: 'Frost Fjord', hdr: 'snowy_field', fog: 0xdbe7f0, fogDensity: 0.014, sun: 0xeaf4ff, sunIntensity: 2.6, exposure: 0.8, groundTint: 0xf2f6fa, roadTint: 0xb9c6d2, foliage: 0x2b3f3a, lamp: 0x7dd3fc, envIntensity: 1.1, embers: false, snow: true },
-  { name: 'Infernal Wastes', hdr: 'dikhololo_night', fog: 0x2a0d12, fogDensity: 0.02, sun: 0xff5a2a, sunIntensity: 2.4, exposure: 1.25, groundTint: 0x3a2a2a, roadTint: 0x6a4a44, foliage: 0x1a0a0a, lamp: 0xff3b0a, envIntensity: 0.6, embers: true, snow: false },
-  { name: 'Emerald Highlands', hdr: 'rosendal_park_sunset', fog: 0xd9c4a0, fogDensity: 0.012, sun: 0xffd08a, sunIntensity: 3.0, exposure: 0.85, groundTint: 0x8fb070, roadTint: 0xe6d2b0, foliage: 0x24452a, lamp: 0xffc46b, envIntensity: 1, embers: false, snow: false },
+  B({ name: 'Golden Valley', tagline: 'Where the march begins', hdr: 'kloofendal_48d_partly_cloudy_puresky', road: 'brown_mud_leaves_01', side: 'forest_ground_04', fog: 0xc9d6de, fogDensity: 0.009, sun: 0xfff1d6, sunIntensity: 3.4, sunDir: [14, 26, 10], exposure: 0.95, groundTint: 0xffffff, roadTint: 0xffffff, foliage: 0x2f4a24, lamp: 0xffb347, envIntensity: 1, weather: 'none', clouds: { color: 0xffffff, cover: 0.45, speed: 0.6, opacity: 0.7 }, grass: 0x6b8a3a, grade: { contrast: 1.06, saturation: 1.08, tint: [1.02, 1.0, 0.96] } }),
+  B({ name: 'Crimson Canyon', tagline: 'Dust, blood and dusk', hdr: 'qwantani_dusk_2_puresky', road: 'red_dirt_mud_01', side: 'red_sand', fog: 0xc98a6a, fogDensity: 0.012, sun: 0xffa060, sunIntensity: 3.6, sunDir: [-20, 10, -30], exposure: 0.9, groundTint: 0xffffff, roadTint: 0xffffff, foliage: 0x4a2a14, lamp: 0xff7a1a, envIntensity: 1, weather: 'embers', clouds: { color: 0xffb08a, cover: 0.4, speed: 0.8, opacity: 0.65 }, grass: 0x8a6a3a, grade: { contrast: 1.1, saturation: 1.12, tint: [1.06, 0.98, 0.9] } }),
+  B({ name: 'Frost Fjord', tagline: 'The cold does not forgive', hdr: 'snow_field_2_puresky', road: 'snow_02', side: 'snow_03', fog: 0xdbe7f0, fogDensity: 0.016, sun: 0xeaf4ff, sunIntensity: 2.8, sunDir: [10, 20, -10], exposure: 0.85, groundTint: 0xffffff, roadTint: 0xd8e2ea, foliage: 0x22352f, lamp: 0x7dd3fc, envIntensity: 1.1, weather: 'snow', clouds: { color: 0xeef4fa, cover: 0.65, speed: 0.4, opacity: 0.8 }, grass: null, grade: { contrast: 1.04, saturation: 0.9, tint: [0.95, 1.0, 1.06] } }),
+  B({ name: 'Infernal Wastes', tagline: 'The sky itself is burning', hdr: 'the_sky_is_on_fire', road: 'burned_ground_01', side: 'rock_ground', fog: 0x4a1a10, fogDensity: 0.018, sun: 0xff6a2a, sunIntensity: 3.2, sunDir: [-10, 14, -30], exposure: 1.0, groundTint: 0x9a7a70, roadTint: 0xffffff, foliage: 0x1a0a06, lamp: 0xff3b0a, envIntensity: 0.9, weather: 'ash', clouds: { color: 0xff6a3a, cover: 0.55, speed: 1.2, opacity: 0.6 }, grass: null, grade: { contrast: 1.14, saturation: 1.15, tint: [1.1, 0.95, 0.85] } }),
+  B({ name: 'Emerald Highlands', tagline: 'Golden light on green hills', hdr: 'rosendal_park_sunset_puresky', road: 'rocky_trail', side: 'leafy_grass', fog: 0xd9c4a0, fogDensity: 0.01, sun: 0xffc880, sunIntensity: 3.4, sunDir: [-16, 12, -24], exposure: 0.9, groundTint: 0xffffff, roadTint: 0xffffff, foliage: 0x24452a, lamp: 0xffc46b, envIntensity: 1, weather: 'fireflies', clouds: { color: 0xffd8b0, cover: 0.35, speed: 0.5, opacity: 0.6 }, grass: 0x5d8a2c, grade: { contrast: 1.06, saturation: 1.12, tint: [1.04, 1.0, 0.94] } }),
+  B({ name: 'Twilight Marsh', tagline: 'Something moves in the mire', hdr: 'qwantani_moonrise_puresky', road: 'muddy_tracks', side: 'mud_forest', fog: 0x5a6a78, fogDensity: 0.022, sun: 0xb8c8ff, sunIntensity: 2.0, sunDir: [12, 16, -26], exposure: 1.15, groundTint: 0xd0d8d0, roadTint: 0xffffff, foliage: 0x1c2a22, lamp: 0x9be7ff, envIntensity: 0.9, weather: 'fireflies', clouds: { color: 0x8a98b8, cover: 0.55, speed: 0.5, opacity: 0.6 }, grass: 0x3a4a2a, grade: { contrast: 1.08, saturation: 0.95, tint: [0.92, 0.98, 1.08] } }),
+  B({ name: 'Stormfront', tagline: 'Thunder rolls over the wastes', hdr: 'wasteland_clouds_puresky', road: 'gravel_road', side: 'withered_grass', fog: 0x8a8c90, fogDensity: 0.017, sun: 0xdfe6f0, sunIntensity: 2.4, sunDir: [6, 24, 8], exposure: 0.95, groundTint: 0xffffff, roadTint: 0xffffff, foliage: 0x2a3326, lamp: 0xfff1c0, envIntensity: 1, weather: 'rain', clouds: { color: 0x7a7e86, cover: 0.85, speed: 1.6, opacity: 0.85 }, grass: 0x7a7a4a, grade: { contrast: 1.12, saturation: 0.82, tint: [0.97, 1.0, 1.04] } }),
+  B({ name: 'Starfall Peaks', tagline: 'The last stand beneath the stars', hdr: 'qwantani_night_puresky', road: 'rocky_terrain_02', side: 'rock_ground_02', fog: 0x1a2238, fogDensity: 0.016, sun: 0x9fb4ff, sunIntensity: 1.6, sunDir: [-8, 20, -20], exposure: 1.5, groundTint: 0xc8d0e0, roadTint: 0xffffff, foliage: 0x121a22, lamp: 0xc084fc, envIntensity: 1.2, weather: 'fireflies', clouds: { color: 0x5a6a9a, cover: 0.3, speed: 0.3, opacity: 0.45 }, grass: 0x2a3a3a, grade: { contrast: 1.1, saturation: 1.05, tint: [0.95, 0.96, 1.1] } }),
 ];
+
+/** Squad ranks: every 8 of one rank merge into one of the next. */
+export interface Rank { name: string; value: number; model: 'soldier' | 'xbot'; scale: number; tint: number | null; emissive: number; glow: number; metal: number }
+export const RANKS: Rank[] = [
+  { name: 'Rifleman', value: 1, model: 'soldier', scale: 1, tint: null, emissive: 0x000000, glow: 0, metal: 0.3 },
+  { name: 'Veteran', value: 8, model: 'soldier', scale: 1.2, tint: 0x8a6a3a, emissive: 0xffb347, glow: 2.5, metal: 0.55 },
+  { name: 'Champion', value: 64, model: 'soldier', scale: 1.45, tint: 0x2a3a5a, emissive: 0x38bdf8, glow: 4, metal: 0.8 },
+  { name: 'Titan', value: 512, model: 'xbot', scale: 2.0, tint: 0x2b2e33, emissive: 0xff6a1a, glow: 5, metal: 0.9 },
+];
+export const MAX_SQUAD = 2000;
+/** Split a squad count into how many of each rank (base-8 digits, Titans uncapped). */
+export function rankBreakdown(count: number) {
+  const out = [0, 0, 0, 0];
+  let n = count;
+  out[3] = Math.floor(n / 512); n %= 512;
+  out[2] = Math.floor(n / 64); n %= 64;
+  out[1] = Math.floor(n / 8); out[0] = n % 8;
+  return out;
+}
 
 /** Weapon tiers reachable in a stage, spread over 5 stages so progression lasts. */
 export const tierRange = (stage: number) => {
-  const lo = Math.min(31, (stage - 1) * 6);
+  const lo = Math.min(31, (stage - 1) * 5);
   return { lo, hi: Math.min(31, lo + 7) };
 };
